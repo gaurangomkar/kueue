@@ -20,6 +20,18 @@ tests:
           path: spec.template.spec.containers[0].image
           value: myrepo/myimage:v1.2.3
 
+  - it: should use the chart appVersion when the image tag is empty
+    documentIndex: 4
+    chart:
+      appVersion: v9.9.9
+    set:
+      kueuePopulator.image.repository: myrepo/myimage
+      kueuePopulator.image.tag: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: myrepo/myimage:v9.9.9
+
   - it: should apply security context
     documentIndex: 4
     asserts:

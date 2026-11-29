@@ -14,8 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-// Package helm tests how manager configuration values carry across Helm
-// upgrades of charts/kueue and the experimental Kueue Populator chart. It runs
+// Package helm tests how manager configuration values and image tags carry
+// across Helm upgrades of charts/kueue and the experimental Kueue Populator and
+// Priority Booster charts. It runs
 // Helm's install and upgrade actions with in-memory release storage and a
 // fake Kubernetes client, so no cluster is needed.
 package helm
@@ -55,9 +56,9 @@ const (
 )
 
 // Staged copies of the charts, set by TestMain.
-var kueueDir, populatorDir string
+var kueueDir, populatorDir, boosterDir string
 
-// TestMain copies both charts to a temporary directory before the tests run.
+// TestMain copies the charts to a temporary directory before the tests run.
 // `make verify` packages the charts in parallel, which rewrites their
 // values.yaml files and rebuilds the Populator's charts directory in place.
 func TestMain(m *testing.M) {
@@ -73,9 +74,11 @@ func runWithStagedCharts(m *testing.M) int {
 	defer os.RemoveAll(dir)
 	kueueDir = filepath.Join(dir, "kueue")
 	populatorDir = filepath.Join(dir, "kueue-populator")
+	boosterDir = filepath.Join(dir, "kueue-priority-booster")
 	for src, dst := range map[string]string{
-		filepath.Join("..", "..", "charts", "kueue"):                                                     kueueDir,
-		filepath.Join("..", "..", "cmd", "experimental", "kueue-populator", "charts", "kueue-populator"): populatorDir,
+		filepath.Join("..", "..", "charts", "kueue"):                                                                   kueueDir,
+		filepath.Join("..", "..", "cmd", "experimental", "kueue-populator", "charts", "kueue-populator"):               populatorDir,
+		filepath.Join("..", "..", "cmd", "experimental", "kueue-priority-booster", "charts", "kueue-priority-booster"): boosterDir,
 	} {
 		if err := copyChart(src, dst); err != nil {
 			fmt.Fprintf(os.Stderr, "Staging %s: %v\n", src, err)
@@ -119,13 +122,18 @@ func copyChart(src, dst string) error {
 // reuse flags replace a chart's values in place.
 type chartBuilder func(t *testing.T) *chart.Chart
 
-func kueueChart(t *testing.T) *chart.Chart {
+func loadChart(t *testing.T, dir string) *chart.Chart {
 	t.Helper()
-	c, err := loader.Load(kueueDir)
+	c, err := loader.Load(dir)
 	if err != nil {
-		t.Fatalf("Loading the Kueue chart: %v", err)
+		t.Fatalf("Loading the chart in %s: %v", dir, err)
 	}
 	return c
+}
+
+func kueueChart(t *testing.T) *chart.Chart {
+	t.Helper()
+	return loadChart(t, kueueDir)
 }
 
 // legacyYAMLChart stands in for a chart release before structured overrides,
@@ -250,11 +258,7 @@ func runCases(t *testing.T, cases map[string]upgradeCase) {
 	t.Helper()
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			cfg := action.NewConfiguration(action.ConfigurationSetLogger(slog.DiscardHandler))
-			cfg.Releases = storage.Init(driver.NewMemory())
-			cfg.KubeClient = &kubefake.FailingKubeClient{Out: io.Discard}
-			cfg.Capabilities = common.DefaultCapabilities
-
+			cfg := newActionConfig()
 			var rel *release.Release
 			for i, s := range tc.steps {
 				var err error
@@ -278,6 +282,16 @@ func runCases(t *testing.T, cases map[string]upgradeCase) {
 			check(t, "saved values", tc.saved, rel.Config)
 		})
 	}
+}
+
+// newActionConfig returns a Helm configuration with in-memory release storage
+// and a fake Kubernetes client.
+func newActionConfig() *action.Configuration {
+	cfg := action.NewConfiguration(action.ConfigurationSetLogger(slog.DiscardHandler))
+	cfg.Releases = storage.Init(driver.NewMemory())
+	cfg.KubeClient = &kubefake.FailingKubeClient{Out: io.Discard}
+	cfg.Capabilities = common.DefaultCapabilities
+	return cfg
 }
 
 func run(t *testing.T, cfg *action.Configuration, s step) (*release.Release, error) {

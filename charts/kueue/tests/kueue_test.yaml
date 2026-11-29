@@ -318,6 +318,36 @@ tests:
 
 
 
+  - it: should use the chart appVersion when the backend image tag is empty
+    template: kueueviz/backend-deployment.yaml
+    chart:
+      appVersion: v9.9.9
+    set:
+      enableKueueViz: true
+      kueueViz:
+        backend:
+          image:
+            repository: registry.example.com/kueueviz-backend
+            tag: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.example.com/kueueviz-backend:v9.9.9
+  - it: should use the chart appVersion when the frontend image tag is empty
+    template: kueueviz/frontend-deployment.yaml
+    chart:
+      appVersion: v9.9.9
+    set:
+      enableKueueViz: true
+      kueueViz:
+        frontend:
+          image:
+            repository: registry.example.com/kueueviz-frontend
+            tag: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.example.com/kueueviz-frontend:v9.9.9
   - it: should set the imagePullSecrets for backend deployment
     template: kueueviz/backend-deployment.yaml
     set:

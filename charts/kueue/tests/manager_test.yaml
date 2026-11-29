@@ -4,6 +4,20 @@ templates:
   # This is required for the annotation `charts.kueue.x-k8s.io/config-checksum`
   - manager/manager-config.yaml
 tests:
+  - it: should use the chart appVersion when the image tag is empty
+    template: manager/manager.yaml
+    chart:
+      appVersion: v9.9.9
+    set:
+      controllerManager:
+        manager:
+          image:
+            repository: registry.example.com/kueue
+            tag: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.example.com/kueue:v9.9.9
   - it: should set replicas correctly
     template: manager/manager.yaml
     set:

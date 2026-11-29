@@ -3,7 +3,7 @@ kueuePopulator:
   image:
     # -- Populator's image repository
     repository: us-central1-docker.pkg.dev/k8s-staging-images/kueue/kueue-populator
-    # -- Populator's image tag
+    # -- Populator's image tag. Uses the chart appVersion when empty
     tag: main
     # -- Populator's image pullPolicy.
     # This should be set to 'IfNotPresent' for released version

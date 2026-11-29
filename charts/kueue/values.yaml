@@ -49,7 +49,7 @@ controllerManager:
     image:
       # -- ControllerManager's image repository
       repository: us-central1-docker.pkg.dev/k8s-staging-images/kueue/kueue
-      # -- ControllerManager's image tag
+      # -- ControllerManager's image tag. Uses the chart appVersion when empty
       tag: main
       # -- ControllerManager's image pullPolicy.
       # This should be set to 'IfNotPresent' for released version
@@ -251,7 +251,7 @@ kueueViz:
     image:
       # -- KueueViz dashboard backend image repository
       repository: "us-central1-docker.pkg.dev/k8s-staging-images/kueue/kueueviz-backend"
-      # -- KueueViz dashboard backend image tag
+      # -- KueueViz dashboard backend image tag. Uses the chart appVersion when empty
       tag: main
       # -- KueueViz dashboard backend image pullPolicy.
       # This should be set to 'IfNotPresent' for released version
@@ -307,7 +307,7 @@ kueueViz:
     image:
       # -- KueueViz dashboard frontend image repository
       repository: "us-central1-docker.pkg.dev/k8s-staging-images/kueue/kueueviz-frontend"
-      # -- KueueViz dashboard frontend image tag
+      # -- KueueViz dashboard frontend image tag. Uses the chart appVersion when empty
       tag: main
       # -- KueueViz dashboard frontend image pullPolicy.
       # This should be set to 'IfNotPresent' for released version

@@ -193,7 +193,9 @@ helm upgrade kueue <chart> --namespace kueue-system \
 Use `--reset-then-reuse-values` rather than
 `--reuse-values` when moving to a new chart version. `--reuse-values` also keeps
 the previous chart version's defaults, which can include its default YAML
-configuration and its image tag.
+configuration. Older chart versions also set the image tags as chart
+defaults, so the first `--reuse-values` upgrade from one of them keeps the
+old images.
 
 Structured mode ignores retained YAML. Keep the mode in your values file for
 subsequent upgrades. To switch back, explicitly set `mode: yaml` and supply the
